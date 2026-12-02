@@ -85,6 +85,27 @@ Look for: `code: 0`, memo `ARISAN:…`, the `PQCHybridSignature` extension, and
 event `pqc_hybrid_verify` with attribute `status = verified`. The app's
 public verifier panel performs exactly this check in the browser.
 
+### Completed live demo run — group 1, round 1 (2 Dec 2026)
+
+A real QoreX user (`qor1ncyec206090ew25lsp0derkq295ew77xxf3fsz` /
+`0x9E099C29fa795F972A9F805edC8EC05169977Bc6`) joined group 1 as member 3,
+ran the hybrid check-in + contribution in the app, and the two CLI members
+completed the round; the 0.3 QOR pot was credited to member 1
+(`PayoutCredited`, pull pattern). Every step is on-chain:
+
+| Step | Tx hash |
+|---|---|
+| QoreX EVM access window open (hybrid `MsgOpenEVMWindow`, verified) | `1DDC4A16A1D1E6195C0932B93258EE4BB216F9046E2345B44B6B54BE5E315822` |
+| `joinGroup(1)` — member 3, group starts | `0x600dd806755fc39e5d22c0100f2210a4dea6196e7030ab992c7ba7bed67193b9` |
+| Hybrid check-in, memo `ARISAN:1:0` — `pqc_hybrid_verify: verified`, code 0, height 11133552 | `91100F7F3BF8032AD8AED50DAA7BFAB2B9A602754226BFD0ADFE9A9A26E2849C` |
+| QoreX user `contribute(1)` 0.1 QOR | `0x1146fe40c097d4805cd3a450ad38250db7c62e01aad5cf3de8c0e15ccb51b1a1` |
+| Deployer `contribute(1)` 0.1 QOR | `0x04466e2078f6bab5400fa87703d86bd53578279758260a0fb9659122345293dd` |
+| Seed member `contribute(1)` 0.1 QOR + `PayoutCredited` 0.3 QOR → member 1 | `0x62942f05de43da147b058ce5792f405364682c1c707612b4a983e91e2fce56e6` |
+
+Verify the check-in with the curl above (hash `91100F…2849C`), and the
+round state with `groups(1)` on the contract (round advanced to 1,
+`paidThisRound` reset to 0, `started = true`).
+
 ## 5. Scaffold provenance
 
 ```bash
