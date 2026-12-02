@@ -46,6 +46,7 @@ const arisanAbi = [
   { type: "function", name: "joinGroup", stateMutability: "nonpayable", inputs: [{ name: "groupId", type: "uint256" }], outputs: [] },
   { type: "function", name: "contribute", stateMutability: "payable", inputs: [{ name: "groupId", type: "uint256" }], outputs: [] },
   { type: "function", name: "groupCount", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint256" }] },
+  { type: "function", name: "isMember", stateMutability: "view", inputs: [{ name: "", type: "uint256" }, { name: "", type: "address" }], outputs: [{ name: "", type: "bool" }] },
   { type: "function", name: "groups", stateMutability: "view", inputs: [{ name: "", type: "uint256" }], outputs: [{ name: "creator", type: "address" }, { name: "contribution", type: "uint256" }, { name: "maxMembers", type: "uint8" }, { name: "memberCount", type: "uint8" }, { name: "round", type: "uint8" }, { name: "paidThisRound", type: "uint8" }, { name: "started", type: "bool" }, { name: "finished", type: "bool" }] },
 ] as const;
 
@@ -152,17 +153,35 @@ async function main(): Promise<void> {
     console.log(`group ${groupId}: round ${group[4]}, started=${group[6]}`);
     for (const [name, wallet] of [["deployer", dWallet], ["seed member", mWallet]] as const) {
       const hash = await wallet.writeContract({ address: arisan, abi: arisanAbi, functionName: "contribute", args: [groupId], value: CONTRIBUTION });
+      await pub.waitForTransactionReceipt({ hash });
       console.log(`${name} contributed: ${hash}`);
     }
     console.log("Now the QoreX user contributes in the app to complete the round.");
     return;
   }
 
-  const createHash = await dWallet.writeContract({ address: arisan, abi: arisanAbi, functionName: "createGroup", args: [CONTRIBUTION, 3] });
-  console.log(`created group ${groupCount}: ${createHash}`);
-  const joinHash = await mWallet.writeContract({ address: arisan, abi: arisanAbi, functionName: "joinGroup", args: [groupCount] });
-  console.log(`seed member joined: ${joinHash}`);
-  console.log(`Demo group ready: ID ${groupCount}. QoreX user joins as member 3 in the app, then everyone contributes (run with --round for the CLI members).`);
+  // Reuse the latest open group if one exists (idempotent re-runs); create
+  // only when there is no group still waiting for members.
+  let groupId: bigint | null = null;
+  if (groupCount > 0n) {
+    const last = await pub.readContract({ address: arisan, abi: arisanAbi, functionName: "groups", args: [groupCount - 1n] });
+    if (!last[6] && !last[7] && last[3] < last[2]) groupId = groupCount - 1n;
+  }
+  if (groupId === null) {
+    const createHash = await dWallet.writeContract({ address: arisan, abi: arisanAbi, functionName: "createGroup", args: [CONTRIBUTION, 3] });
+    await pub.waitForTransactionReceipt({ hash: createHash });
+    groupId = groupCount;
+    console.log(`created group ${groupId}: ${createHash}`);
+  } else {
+    console.log(`reusing open group ${groupId}`);
+  }
+  const joined = await pub.readContract({ address: arisan, abi: arisanAbi, functionName: "isMember", args: [groupId, member.acc.evm] });
+  if (!joined) {
+    const joinHash = await mWallet.writeContract({ address: arisan, abi: arisanAbi, functionName: "joinGroup", args: [groupId] });
+    await pub.waitForTransactionReceipt({ hash: joinHash });
+    console.log(`seed member joined: ${joinHash}`);
+  }
+  console.log(`Demo group ready: ID ${groupId}. QoreX user joins as member 3 in the app, then everyone contributes (run with --round for the CLI members).`);
 }
 
 main().catch((err: unknown) => {

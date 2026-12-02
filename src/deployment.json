@@ -1,1 +1,10 @@
-{"arisanQuantum":"0x0000000000000000000000000000000000000000","deployTx":"","deployerEvm":"0xC11A50DA6f989d91781e05b6337988B3E0620D52","deployerNative":"qor1cyd9pkn0nzwez7q7qkmrx7vgk0sxyr2ju7zsa5","evmChainId":9800,"hybridProofTx":"","network":"qorechain-diana","status":"pending-faucet: deployer funded via dashboard faucet, then pnpm window register/open + pnpm deploy:testnet"}
+{
+  "arisanQuantum": "0x1b32F71D2d52D3a7aeDC9b57Bf81F873C8b469D5",
+  "deployTx": "0x3cc175db06be1cc39cc0811581272d3fe0f2144f841a1e1663121df79ce891bf",
+  "deployerEvm": "0xC11A50DA6f989d91781e05b6337988B3E0620D52",
+  "deployerNative": "qor1cyd9pkn0nzwez7q7qkmrx7vgk0sxyr2ju7zsa5",
+  "evmChainId": 9800,
+  "hybridProofTx": "4E283973928809BCE3D0E6EDA36253B03B21F68300C5BE3A73992A52DE1B4479",
+  "network": "qorechain-diana",
+  "status": "deployed 2 Dec 2026 on qorechain-diana (9800); PQC register 5D8C7DF8913D4788494B030B3AF3EE324E8BDFFAE2E571B07D5FAAFDA6FFC430; first window open D975251928E9B5802771451439B318E614054949BB834EBD767C3F47D99500F2"
+}

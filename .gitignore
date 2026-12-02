@@ -7,3 +7,5 @@ contracts-scaffold/artifacts/
 contracts-scaffold/cache/
 *.log
 .DS_Store
+
+contracts-scaffold/ignition/deployments/*/journal.jsonl

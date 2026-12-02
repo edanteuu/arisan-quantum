@@ -37,17 +37,16 @@ Deployer (throwaway testnet account, created for this project):
 
 | Step | Tx hash | How to verify |
 |---|---|---|
-| Faucet funding | _pending user faucet claim (dashboard sign-in required)_ | `curl -s https://api-testnet.qore.host/cosmos/bank/v1beta1/balances/qor1cyd9pkn0nzwez7q7qkmrx7vgk0sxyr2ju7zsa5` |
-| PQC key registration (`pnpm window register`) | _pending funding_ | `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH>` → `code: 0` |
-| EVM window open — hybrid-signed (`pnpm window open`) | _pending funding_ | same URL → extension `PQCHybridSignature`, event `pqc_hybrid_verify` status `verified` |
-| ArisanQuantum deploy (chain 9800) | _pending funding_ | explorer testnet address page; address in `src/deployment.json` |
+| Faucet funding | User QoreX faucet claim `D98FD413138EEFEE81F004889093C5E5EACB5657A4AF344A50B407DA92DD0C1E` (100 QOR), then 20 QOR sent to the deployer | `curl -s https://api-testnet.qore.host/cosmos/bank/v1beta1/balances/qor1cyd9pkn0nzwez7q7qkmrx7vgk0sxyr2ju7zsa5` |
+| PQC key registration (`pnpm window register`) | `5D8C7DF8913D4788494B030B3AF3EE324E8BDFFAE2E571B07D5FAAFDA6FFC430` | `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/5D8C7DF8913D4788494B030B3AF3EE324E8BDFFAE2E571B07D5FAAFDA6FFC430` → `code: 0` |
+| EVM window open — hybrid-signed (`pnpm window open`) | `4E283973928809BCE3D0E6EDA36253B03B21F68300C5BE3A73992A52DE1B4479` (7200 blocks / 20 txs; an earlier 600-block window `D975251928E9B5802771451439B318E614054949BB834EBD767C3F47D99500F2` expired unused) | same URL pattern → extension `PQCHybridSignature`, event `pqc_hybrid_verify` status `verified`, event `pqc_evm_window_opened` expiry_height 11129988 |
+| ArisanQuantum deploy (chain 9800) | Contract `0x1b32F71D2d52D3a7aeDC9b57Bf81F873C8b469D5`, deploy tx `0x3cc175db06be1cc39cc0811581272d3fe0f2144f841a1e1663121df79ce891bf` | explorer testnet address page; address in `src/deployment.json`; `eth_getCode` returns 3610 bytes |
+| Demo group seeded (`seed-demo.ts`) | Group **1** (0.1 QOR/round, 3 members): deployer is member 1, seed member `0xBE3A1E91B858f200b98EBDE1d569b6556360E893` joined in tx `0xfd9e00609cfee4e13f4dcbf3cae35d8bf86344c0f91a788931c9013e5ecc0e86`; seat 3 is open for the QoreX demo account | `groups(1)` → memberCount 2, started false |
 
-> Status at first public commit (1 Dec 2026, 23:40 WIB): the dashboard faucet
-> requires a signed-in dashboard account, so funding the deployer is the one
-> step waiting on the project owner's browser session. The deploy commands
-> above are already wired (`pnpm window register/open`, `pnpm deploy:testnet`)
-> and this file will be updated with the hashes immediately after deployment,
-> before submission.
+> Status 2 Dec 2026: deployed. The deployer was funded with 20 QOR from the
+> project owner's QoreX testnet account (faucet claim above); registration,
+> window opening and deployment were then executed with the commands in this
+> repo (`window register`, `window open`, Hardhat Ignition `ArisanModule`).
 
 ## 4. Hybrid check-in proof — in-app (QoreX)
 
