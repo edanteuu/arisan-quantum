@@ -106,6 +106,31 @@ Verify the check-in with the curl above (hash `91100F…2849C`), and the
 round state with `groups(1)` on the contract (round advanced to 1,
 `paidThisRound` reset to 0, `started = true`).
 
+### Recorded demo run — group 0, rounds 1–2 (2 Dec 2026, in the demo video)
+
+The demo video shows this exact run. The same QoreX user joined group 0
+as member 3, contributed round 1; the two CLI members completed the
+round, the 0.3 QOR pot was credited to member 1 and withdrawn; then the
+QoreX user contributed round 2 on camera:
+
+| Step | Tx hash |
+|---|---|
+| `joinGroup(0)` — member 3, group starts | `0xbc67af4ecbdbb079947ab7a03ae4d19412893ea99eaf8ab91390722a0ab6c9c6` |
+| Hybrid check-in, memo `ARISAN:0:0` — `pqc_hybrid_verify: verified`, code 0, height 11136780 | `0BC980EA10FEB75DE727F856586D252D3D166B08295927AE4DAD7FF268ED57D7` |
+| QoreX user `contribute(0)` round 1, 0.1 QOR | `0x875f67e6cae3a30e0ef7fcad6d76523383b04738392df176aacbf33168581e82` |
+| Deployer `contribute(0)` round 1, 0.1 QOR | `0x04679220ac9f6c0bfcf5a50f0af79079518c5573ff8b245dc2d10da72cc64c45` |
+| Seed member `contribute(0)` round 1 + `PayoutCredited` 0.3 QOR → member 1 | `0x773e938b03ca033126f51d8d394ae7686eb82046e573631a1a9e08b913d7c5b9` |
+| Member 1 `withdraw()` — pot claimed (0.6 QOR total incl. group 1 pot) | `0xbb61758c93c17bd68e9df1185bfb665330df5946ba3539232fdeef7c5e1742f0` |
+| QoreX EVM access window re-open (hybrid `MsgOpenEVMWindow`, verified) | `ED78EFFD79E661167E6A577A2961E113CA4BCB08E50E982B4CD98B5E2C5DFE6F` |
+| Hybrid check-in, memo `ARISAN:0:1` — `pqc_hybrid_verify: verified`, code 0, height 11141108 | `9DD27E9A00E5EB8012786D0C1505DF85181CC21E5A8067059271E3EEB34F0C87` |
+| QoreX user `contribute(0)` round 2, 0.1 QOR | `0x0d0faa7ae436a4b296a017a84096569ba69150036de36d9f900050a6d2124361` |
+
+Round 2's recipient is member 2 (`0xBE3A1E91B858f200b98EBDE1d569b6556360E893`)
+— the deterministic join order, visible in the app before anyone
+contributes. Verify either check-in with the curl above; the app's
+public verifier shows the same `pqc_hybrid_verify: verified` verdict
+with no wallet connected.
+
 ## 5. Scaffold provenance
 
 ```bash
