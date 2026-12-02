@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-5288004c3075036332d614da9437e4210e631ae9",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.23.0"
+  },
+  "userSourceNameMap": {
+    "contracts/Arisan.sol": "project/contracts/Arisan.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Arisan.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @title ArisanQuantum\n/// @notice Arisan (rotating savings circle) on the QoreChain Diana testnet.\n///         Members join a group, every member contributes the same amount of\n///         test QOR each round, and the pot is credited to the next member in\n///         deterministic join order (member 1 in round 1, member 2 in round 2,\n///         and so on). There is no randomness: the payout order is fixed at\n///         join time and visible to everyone before the first contribution.\n/// @dev    Payouts use the pull pattern: a completed round credits the\n///         recipient, who then calls withdraw(). All state updates happen\n///         before any external call (checks-effects-interactions) and value\n///         moving functions are non-reentrant.\ncontract ArisanQuantum {\n    struct Group {\n        address creator;\n        uint256 contribution; // test QOR (wei) every member pays per round\n        uint8 maxMembers;\n        uint8 memberCount;\n        uint8 round; // current round, 0-based; equals memberCount when finished\n        uint8 paidThisRound;\n        bool started;\n        bool finished;\n    }\n\n    uint256 public groupCount;\n    mapping(uint256 => Group) public groups;\n    mapping(uint256 => address[]) internal _members;\n    mapping(uint256 => mapping(address => bool)) public isMember;\n    /// @notice groupId => member => round index + 1 of their last contribution (0 = never).\n    mapping(uint256 => mapping(address => uint256)) public contributedRound;\n    /// @notice Credited pots waiting to be withdrawn.\n    mapping(address => uint256) public pendingWithdrawal;\n\n    bool internal _locked;\n\n    event GroupCreated(uint256 indexed groupId, address indexed creator, uint256 contribution, uint8 maxMembers);\n    event MemberJoined(uint256 indexed groupId, address indexed member, uint8 memberIndex);\n    event GroupStarted(uint256 indexed groupId, uint8 memberCount);\n    event Contribution(uint256 indexed groupId, uint8 indexed round, address indexed member, uint256 amount);\n    event PayoutCredited(uint256 indexed groupId, uint8 indexed round, address indexed recipient, uint256 amount);\n    event Withdrawn(address indexed member, uint256 amount);\n\n    error InvalidGroup();\n    error InvalidParameters();\n    error AlreadyMember();\n    error GroupFull();\n    error GroupNotStarted();\n    error GroupFinished();\n    error NotMember();\n    error WrongAmount();\n    error AlreadyContributed();\n    error NothingToWithdraw();\n    error TransferFailed();\n    error Reentrant();\n\n    modifier nonReentrant() {\n        if (_locked) revert Reentrant();\n        _locked = true;\n        _;\n        _locked = false;\n    }\n\n    /// @notice Create a group. The creator is member 1 and receives the first pot.\n    /// @param contribution Test QOR (wei) each member pays every round.\n    /// @param maxMembers Group size, 2..20. Rounds equal the final member count.\n    function createGroup(uint256 contribution, uint8 maxMembers) external returns (uint256 groupId) {\n        if (contribution == 0 || maxMembers < 2 || maxMembers > 20) revert InvalidParameters();\n        groupId = groupCount++;\n        Group storage g = groups[groupId];\n        g.creator = msg.sender;\n        g.contribution = contribution;\n        g.maxMembers = maxMembers;\n        g.memberCount = 1;\n        _members[groupId].push(msg.sender);\n        isMember[groupId][msg.sender] = true;\n        emit GroupCreated(groupId, msg.sender, contribution, maxMembers);\n        emit MemberJoined(groupId, msg.sender, 0);\n    }\n\n    /// @notice Join an open group. The group starts when it fills up.\n    function joinGroup(uint256 groupId) external {\n        Group storage g = _group(groupId);\n        if (g.started) revert GroupFull();\n        if (isMember[groupId][msg.sender]) revert AlreadyMember();\n        if (g.memberCount >= g.maxMembers) revert GroupFull();\n        isMember[groupId][msg.sender] = true;\n        _members[groupId].push(msg.sender);\n        uint8 index = g.memberCount;\n        g.memberCount = index + 1;\n        emit MemberJoined(groupId, msg.sender, index);\n        if (g.memberCount == g.maxMembers) {\n            g.started = true;\n            emit GroupStarted(groupId, g.memberCount);\n        }\n    }\n\n    /// @notice Pay this round's contribution. The last contribution of a round\n    ///         credits the whole pot to that round's recipient.\n    function contribute(uint256 groupId) external payable nonReentrant {\n        Group storage g = _group(groupId);\n        if (g.finished) revert GroupFinished();\n        if (!g.started) revert GroupNotStarted();\n        if (!isMember[groupId][msg.sender]) revert NotMember();\n        if (msg.value != g.contribution) revert WrongAmount();\n        if (contributedRound[groupId][msg.sender] == uint256(g.round) + 1) revert AlreadyContributed();\n\n        // Effects first.\n        contributedRound[groupId][msg.sender] = uint256(g.round) + 1;\n        g.paidThisRound += 1;\n        emit Contribution(groupId, g.round, msg.sender, msg.value);\n\n        if (g.paidThisRound == g.memberCount) {\n            uint8 round = g.round;\n            address recipient = _members[groupId][round];\n            uint256 pot = g.contribution * g.memberCount;\n            g.paidThisRound = 0;\n            g.round = round + 1;\n            if (g.round == g.memberCount) g.finished = true;\n            pendingWithdrawal[recipient] += pot;\n            emit PayoutCredited(groupId, round, recipient, pot);\n        }\n    }\n\n    /// @notice Withdraw pots credited to you.\n    function withdraw() external nonReentrant {\n        uint256 amount = pendingWithdrawal[msg.sender];\n        if (amount == 0) revert NothingToWithdraw();\n        pendingWithdrawal[msg.sender] = 0;\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        if (!ok) revert TransferFailed();\n        emit Withdrawn(msg.sender, amount);\n    }\n\n    /// @notice Members in payout order (join order).\n    function getMembers(uint256 groupId) external view returns (address[] memory) {\n        _group(groupId);\n        return _members[groupId];\n    }\n\n    /// @notice Who receives the current round's pot.\n    function nextRecipient(uint256 groupId) external view returns (address) {\n        Group storage g = _group(groupId);\n        if (!g.started || g.finished) return address(0);\n        return _members[groupId][g.round];\n    }\n\n    /// @notice Whether a member has paid the current round.\n    function hasContributed(uint256 groupId, address member) external view returns (bool) {\n        Group storage g = _group(groupId);\n        return contributedRound[groupId][member] == uint256(g.round) + 1;\n    }\n\n    function _group(uint256 groupId) internal view returns (Group storage g) {\n        if (groupId >= groupCount) revert InvalidGroup();\n        g = groups[groupId];\n    }\n}\n"
+      }
+    }
+  }
+}

@@ -48,6 +48,29 @@ Deployer (throwaway testnet account, created for this project):
 > window opening and deployment were then executed with the commands in this
 > repo (`window register`, `window open`, Hardhat Ignition `ArisanModule`).
 
+### Demo seed groups (live on Diana)
+
+`scripts/seed-demo.ts` prepared demo groups **0** and **1** (0.1 QOR/round,
+3 members each; two seeding runs overlapped, both groups are identically
+seeded): the deployer created them and a generated seed member joined; the
+third seat of each is open for the QoreX user in the app. **Group 1 is the
+primary demo group** for the live demo and video.
+
+| Step | Tx hash |
+|---|---|
+| Seed member funding — hybrid MsgSend 5 QOR, memo `ARISAN:seed-fund` | `C815D326BF1DFEC523D51425C38D295CA7FCA6B22DA233A0104DF7CA1578604F` |
+| Seed member PQC registration | `1F50309379A694348DB3EB7E99906C44A320D0C31285FDFE4AD84A9C3FA6E1E3` |
+| Seed member EVM window open (hybrid) | `1054A098A6145F050184A8337C1AEC7DFC656FA6AB57486A397F3119E265569F` |
+| `createGroup(0.1 QOR, 3)` → group 0 | `0x4ba8adc7ea7df50b0a0a3d9656cddb2751c374725bc8706806c45ef8c16a664a` |
+| Seed member `joinGroup(0)` | `0x7f2ec6942c7a954bc145d95116216472c6b5ca79bfb1c5e617a3a38f3f980a29` |
+| Seed member `joinGroup(1)` | `0xfd9e00609cfee4e13f4dcbf3cae35d8bf86344c0f91a788931c9013e5ecc0e86` |
+
+Members of groups 0 and 1: deployer `0xC11A50DA6f989d91781e05b6337988B3E0620D52`,
+seed member `0xBE3A1E91B858f200b98EBDE1d569b6556360E893`
+(native `qor1hcapaydctreqpwvwhhsa26dk243kp6ynjqzfzl`). Verify with
+`groupCount()` (= 2) / `groups(1)` / `getMembers(1)` on the contract, or
+the explorer.
+
 ## 4. Hybrid check-in proof — in-app (QoreX)
 
 Each contribution sends a hybrid-signed native check-in (memo
