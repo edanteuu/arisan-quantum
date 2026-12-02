@@ -7,7 +7,10 @@ import { MsgSend } from "cosmjs-types/cosmos/bank/v1beta1/tx";
  */
 
 export const DIANA_CHAIN_ID = "qorechain-diana";
-export const REST_PROXY = "/lcd-testnet"; // vite.config.ts proxies to api-testnet.qore.host
+// Dev/preview reach the REST API through the vite proxy (/lcd-testnet);
+// production builds (GitHub Pages demo) call the public REST directly —
+// api-testnet.qore.host sends Access-Control-Allow-Origin: * (verified).
+export const REST_PROXY = import.meta.env.PROD ? "https://api-testnet.qore.host" : "/lcd-testnet";
 
 type NativeProvider = {
   capabilities?: string[];

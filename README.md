@@ -7,6 +7,13 @@
 > itself confirm the post-quantum signature. Every claim below has a hash or a
 > command in [PROOF.md](./PROOF.md).
 
+**Live demo:** https://edanteuu.github.io/arisan-quantum/ — open it in a
+browser with the QoreX extension (testnet/diana), claim test QOR from the
+[faucet](https://dashboard.qorechain.io/faucet), join demo group **1** as
+member 3, send the hybrid check-in, contribute 0.1 QOR, and verify the
+receipt in-app. Contract: `0x1b32F71D2d52D3a7aeDC9b57Bf81F873C8b469D5`
+(Diana, chain 9800).
+
 ## The problem
 
 An *arisan* is Indonesia's rotating savings circle: a group of neighbours,

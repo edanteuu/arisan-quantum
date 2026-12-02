@@ -13,6 +13,7 @@ import {
   hasQorexNative,
   hybridCheckIn,
   verifyTx,
+  REST_PROXY,
   type CheckInResult,
   type TxVerdict,
 } from "./qorex.js";
@@ -115,7 +116,7 @@ function WindowStatus({ address, lang }: { address: Address; lang: Lang }) {
   const t = T[lang];
   const { data, isLoading } = useQuery({
     queryKey: ["evm-window", address],
-    queryFn: () => evmWindowStatus({ rest: "/lcd-testnet", address }),
+    queryFn: () => evmWindowStatus({ rest: REST_PROXY, address }),
     refetchInterval: 10_000,
   });
   if (isLoading) return <p>{t.evmWindow}: …</p>;
